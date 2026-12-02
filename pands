@@ -1,0 +1,86 @@
+import pandas as pd
+
+df = pd.read_csv("data.csv", encoding=";")
+
+
+def save_data(df):
+    df.to_csv("data.csv", index=False, encoding=";")
+    print("Сохранено.")
+
+
+def show_data(df):
+    if df.empty:
+        print("Пусто.")
+    else:
+        print(df.to_string())
+
+
+def add_value(df):
+    col = df.columns[0]
+    val = input("Введите значение: ").strip()
+    new_val = pd.NA if val == "" else val
+    new_row = pd.DataFrame({col: [new_val]})
+    return pd.concat([df, new_row], ignore_index=True)
+
+
+def edit_value(df):
+    if df.empty:
+        print("Пусто.")
+        return
+    try:
+        idx = int(input(f"Номер строки (0-{len(df) - 1}): "))
+        if idx not in df.index:
+            print("Неверный индекс.")
+            return
+        col = df.columns[0]
+        val = input(f"Новое значение (сейчас '{df.at[idx, col]}'): ").strip()
+        df[col] = df[col].astype(object)
+        df.at[idx, col] = pd.NA if val == "" else val
+    except ValueError:
+        print("Введите число.")
+
+
+def delete_value(df):
+    if df.empty:
+        print("Пусто.")
+        return
+    try:
+        idx = int(input(f"Номер строки (0-{len(df) - 1}): "))
+        if idx not in df.index:
+            print("Неверный индекс.")
+            return
+        col = df.columns[0]
+        df[col] = df[col].astype(object)
+        df.at[idx, col] = pd.NA
+    except ValueError:
+        print("Введите число.")
+
+
+while True:
+    print()
+    print("1. Показать")
+    print("2. Добавить")
+    print("3. Изменить")
+    print("4. Удалить")
+    print("5. Сохранить")
+    print("0. Выход")
+    cmd = input("> ").strip()
+
+    if cmd == "1":
+        show_data(df)
+    elif cmd == "2":
+        df = add_value(df)
+    elif cmd == "3":
+        show_data(df)
+        edit_value(df)
+    elif cmd == "4":
+        show_data(df)
+        delete_value(df)
+    elif cmd == "5":
+        save_data(df)
+    elif cmd == "0":
+        if input("Сохранить перед выходом? (д/н): ").strip().lower() == "д":
+            save_data(df)
+        break
+    else:
+        print("Неизвестная команда.")
