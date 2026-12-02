@@ -1,4 +1,6 @@
 import time
+
+import main
 from main import *
 from SCYFR import *
 
@@ -41,6 +43,23 @@ def show_status(robot_state):
     for item, count in robot_state['ingredients'].items():
         print(f' - {item.capitalize()}: {count} шт.')
 
+def show_seconds_menu():
+    print("Выберете:",
+        "1. Выбрать из меню",
+        "2. Создать самому", sep='\n')
+
+def ask_sec_menu_choice():
+    try:
+        return int(input('Ваш выбор: '))
+    except ValueError:
+        print("Ошибка введите число")
+        return None
+
+def show_pizza_menu():
+    print(*main.Pizza, sep=', ')
+
+def ask_pizza_choice():
+    return input('Ваш выбор: ').strip().capitalize()
 
 def ask_menu_choice():
     return input('Ваш выбор: ').strip()
@@ -70,4 +89,3 @@ def show_finished_pizza(ingredients_list):
 
 def ask_password():
     return input('Введите пароль администратора: ').strip()
-
