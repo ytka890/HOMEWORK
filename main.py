@@ -32,7 +32,15 @@ robot_state = {
     "orders_completed": 0,
 }
 Avalable_toppings = ['моцарелла', 'пармезан', 'чеддер', 'дорблю', 'фета', 'ветчина', 'бекон', 'курица', 'колбаски', 'креветки', 'томаты', 'перец', 'лук', 'руккола', 'базилик', 'шампиньоны', 'маслины', 'халапеньо', 'ананасы', 'огурцы']
-
+Pizza = {"Пепперони": 250,
+         "Маргарита": 340,
+         "Овощная": 210,
+         "Мясная": 380,
+         "4 сезона": 365,
+         "Барбекью": 346,
+         "Сладкая": 499,
+         "Гавайская": 256,
+         "Неаполитанская": 357}
 
 
 def get_status():
@@ -79,6 +87,16 @@ def bake_pizza():
     robot_state['orders_completed'] += 1
     return True, finished_pizza
 
+def bake_Menupizza():
+    robot_state['status'] = 'Начался разогрев печи...'
+    robot_state['temp'] = 250
+    time.sleep(2)
+    finished_pizza = list(robot_state['current_pizza'])
+    robot_state['current_pizza'] = []
+    robot_state['temp'] = 22
+    robot_state['status'] = 'Ожидает заказ...'
+    robot_state['orders_completed'] += 1
+    return True, finished_pizza
 
 def restock_ingredients():
     for item in robot_state['ingredients']:
