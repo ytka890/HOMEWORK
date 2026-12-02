@@ -1,12 +1,15 @@
 import pandas as pd
 
-df = pd.read_csv("data.csv", encoding=";")
+df = pd.read_csv("Data.csv", sep=";", encoding="utf-8-sig")
 
 
 def save_data(df):
-    df.to_csv("data.csv", index=False, encoding=";")
+    df.to_csv("Data.csv", sep=";", index=False, encoding="utf-8-sig")
     print("Сохранено.")
 
+
+def delta(df):
+    print(df["num"].mean())
 
 def show_data(df):
     if df.empty:
@@ -16,11 +19,31 @@ def show_data(df):
 
 
 def add_value(df):
-    col = df.columns[0]
-    val = input("Введите значение: ").strip()
-    new_val = pd.NA if val == "" else val
-    new_row = pd.DataFrame({col: [new_val]})
+    cols = list(df.columns)
+    raw = input(f"Введите значения через запятую ({', '.join(cols)}): ").strip()
+    parts = [p.strip() for p in raw.split(",")]
+    if len(parts) != len(cols):
+        print(f"Ошибка: нужно ввести ровно {len(cols)} знач. через запятую.")
+        return df
+    row_data = {}
+    for i, (col, val) in enumerate(zip(cols, parts)):
+        if val == "":
+            row_data[col] = [pd.NA]
+        elif i == 1:
+            try:
+                row_data[col] = [float(val) if "." in val else int(val)]
+            except ValueError:
+                print(f"Ошибка: значение '{val}' для столбца '{col}' должно быть числом.")
+                return df
+        else:
+            row_data[col] = [val]
+    new_row = pd.DataFrame(row_data)
     return pd.concat([df, new_row], ignore_index=True)
+
+
+def disper(df):
+    print(df.iloc[:, 1].var())
+
 
 
 def edit_value(df):
@@ -33,7 +56,7 @@ def edit_value(df):
             print("Неверный индекс.")
             return
         col = df.columns[0]
-        val = input(f"Новое значение (сейчас '{df.at[idx, col]}'): ").strip()
+        val = input(f"Новое значение (сейчас {df.at[idx, col]}): ").strip()
         df[col] = df[col].astype(object)
         df.at[idx, col] = pd.NA if val == "" else val
     except ValueError:
@@ -55,7 +78,10 @@ def delete_value(df):
     except ValueError:
         print("Введите число.")
 
-
+def mediana(df):
+    print(df["num"].median())
+def moda(df):
+    print(df["num"].mode())
 while True:
     print()
     print("1. Показать")
@@ -63,6 +89,10 @@ while True:
     print("3. Изменить")
     print("4. Удалить")
     print("5. Сохранить")
+    print("6. Среднее арифметическое")
+    print("7. Дисперсия")
+    print("8. Медиана")
+    print("9. Мода")
     print("0. Выход")
     cmd = input("> ").strip()
 
@@ -78,6 +108,15 @@ while True:
         delete_value(df)
     elif cmd == "5":
         save_data(df)
+    elif cmd == "6":
+        delta(df)
+    elif cmd == "7":
+        disper(df)
+    elif cmd == "8":
+        mediana(df)
+    elif cmd == "9":
+        moda(df)
+
     elif cmd == "0":
         if input("Сохранить перед выходом? (д/н): ").strip().lower() == "д":
             save_data(df)
