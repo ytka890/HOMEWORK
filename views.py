@@ -26,12 +26,12 @@ def show_menu():
           '1. Сделать заказ \n'
           '2. Посмотреть статус и запасы робота\n'
           '3. Пополнить счет\n'
+          '4. Посмотреть историю\n'
           '0. Выключить робота')
 
 
 time.sleep(2)
 print('Робот запущен!')
-show_menu()
 
 @decorator
 def show_status(robot_state):
@@ -56,7 +56,9 @@ def ask_sec_menu_choice():
         return None
 
 def show_pizza_menu():
-    print(*main.Pizza, sep=', ')
+  for name, price in main.Pizza.items():
+    print(f" - {name}: {price} руб.")
+
 
 def ask_pizza_choice():
     return input('Ваш выбор: ').strip().capitalize()
@@ -89,3 +91,34 @@ def show_finished_pizza(ingredients_list):
 
 def ask_password():
     return input('Введите пароль администратора: ').strip()
+
+@decorator
+def show_order_history(orders):
+  print('История последних заказов (макс. 6):')
+  if not orders:
+    print(' - Пока нет выполненных заказов.')
+    return
+  for i, order in enumerate(orders, start=1):
+    ing_text = (
+        f' | Состав: {", ".join(order["ingredients"])}'
+        if order['ingredients']
+        else ''
+    )
+    print(
+        f'{i}. [{order["time"]}] {order["pizza"]} — {order["price"]} руб.'
+        f'{ing_text}'
+    )
+def show_auth_menu():
+  print(
+      "=== Авторизация ===\n"
+      "1. Войти в аккаунт\n"
+      "2. Зарегистрироваться\n"
+      "0. Выход"
+  )
+
+
+def ask_credentials():
+  login = input("Введите логин: ").strip()
+  password = input("Введите пароль: ").strip()
+  return login, password
+
