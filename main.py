@@ -1,4 +1,7 @@
 import time
+import copy
+from datetime import datetime
+import json
 
 robot_state = {
     "status": "ожидание заказа",
@@ -30,6 +33,7 @@ robot_state = {
 
     "current_pizza": [],
     "orders_completed": 0,
+    "order_history": []
 }
 Avalable_toppings = ['моцарелла', 'пармезан', 'чеддер', 'дорблю', 'фета', 'ветчина', 'бекон', 'курица', 'колбаски', 'креветки', 'томаты', 'перец', 'лук', 'руккола', 'базилик', 'шампиньоны', 'маслины', 'халапеньо', 'ананасы', 'огурцы']
 Pizza = {"Пепперони": 250,
@@ -103,3 +107,40 @@ def restock_ingredients():
         robot_state['ingredients'][item] = 5
     robot_state['status'] = 'Запасы пополнены...'
     return 'Все ингредиенты до 5 единиц'
+
+STATE_FILE = "state.json"
+
+
+def load_state():
+  try:
+    with open(STATE_FILE, "r", encoding="utf-8") as f:
+      data = json.load(f)
+      if "order_history" not in data:
+        data["order_history"] = []
+      robot_state.update(data)
+  except (FileNotFoundError, json.JSONDecodeError):
+    save_state()
+
+
+def save_state():
+  with open(STATE_FILE, "w", encoding="utf-8") as f:
+    json.dump(robot_state, f, ensure_ascii=False, indent=4)
+
+
+def add_order_to_history(pizza_name, price, ingredients=None):
+  order = {
+      "time": datetime.now().strftime("%d.%m.%Y %H:%M"),
+      "pizza": pizza_name,
+      "price": price,
+      "ingredients": ingredients or [],
+  }
+  robot_state["order_history"].append(order)
+  robot_state["order_history"] = robot_state["order_history"][-6:]
+  save_state()
+
+
+def get_order_history():
+  return list(robot_state.get("order_history", []))
+
+
+load_state()
