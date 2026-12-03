@@ -1,8 +1,14 @@
 import time
-
+import json
+from datetime import*
 import main
 import views
 import SCYFR
+import time
+import main
+import SCYFR
+import views
+
 
 
 def handle_make_pizza():
@@ -25,6 +31,8 @@ def handle_make_pizza():
     baked, res = main.bake_pizza()
     if baked:
         views.show_finished_pizza(res)
+        main.add_order_to_history('Своя пицца', price=300, ingredients=res)
+
     else:
         views.show_error(res)
 
@@ -60,12 +68,19 @@ def menu_two():
         time.sleep(2)
         views.show_message('Готовится...')
         time.sleep(2)
+        main.bake_Menupizza()
         views.show_message('Готово')
+        main.add_order_to_history(b, price=total)
     else:
         print("Неизвестная команда")
 
 def run_robot():
-    while True:
+  current_user = auth_user()
+  if not current_user:
+    views.show_message('Выключение системы...')
+    return
+  views.show_menu()
+  while True:
         choice = views.ask_menu_choice()
         if choice == '1':
             menu_two()
@@ -73,9 +88,39 @@ def run_robot():
             handle_show_status()
         elif choice == '3':
             handle_restock()
+        elif choice == '4':
+            history = main.get_order_history()
+            views.show_order_history(history)
+
         elif choice == '0':
             views.show_message('Выключение системы...')
             break
         else:
             views.show_error('Неизвестная команда')
         views.show_menu()
+
+def auth_user():
+  while True:
+    views.show_auth_menu()
+    choice = views.ask_menu_choice()
+    if choice == '1':
+      login, password = views.ask_credentials()
+      ok, msg = SCYFR.login_user(login, password)
+      if ok:
+        views.show_message(msg)
+        return login
+      views.show_error(msg)
+    elif choice == '2':
+      login, password = views.ask_credentials()
+      if not login or not password:
+        views.show_error('Логин и пароль не могут быть пустыми')
+        continue
+      ok, msg = SCYFR.register_user(login, password)
+      if ok:
+        views.show_message(msg)
+        return login
+      views.show_error(msg)
+    elif choice == '0':
+      return None
+    else:
+      views.show_error('Неизвестная команда')
